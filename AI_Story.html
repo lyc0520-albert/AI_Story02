@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Story｜給大學生的 AI 故事</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe6; --paper2:#ebe4d7; --ink:#1b1a18; --muted:#6b655c;
+  --accent:#d4471a; --teal:#1f5d6e; --gold:#b8862b; --line:#d6cdbd;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#111;font-family:var(--sans);color:var(--ink)}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;transform-origin:center center;background:var(--paper);box-shadow:0 0 80px rgba(0,0,0,.5)}
+#track{display:flex;height:900px;transition:transform .6s cubic-bezier(.65,.05,.25,1)}
+.slide{flex:0 0 1600px;width:1600px;height:900px;position:relative;padding:96px 128px 110px;background:var(--paper);overflow:hidden}
+.slide.dark{background:var(--ink);color:var(--paper)}
+.slide.tint{background:var(--paper2)}
+
+/* typography */
+.kicker{font-size:22px;letter-spacing:.18em;color:var(--accent);font-weight:700;margin-bottom:22px}
+.dark .kicker{color:#f08a5d}
+h1{font-family:var(--serif);font-weight:900;font-size:120px;line-height:1.08;letter-spacing:-.01em}
+h2{font-family:var(--serif);font-weight:900;font-size:68px;line-height:1.2;margin-bottom:40px}
+h3{font-size:34px;font-weight:700;margin-bottom:14px;line-height:1.3}
+p,li{font-size:32px;line-height:1.6}
+.muted{color:var(--muted)}
+.dark .muted{color:#a9a196}
+.accent{color:var(--accent)}
+.teal{color:var(--teal)}
+em{font-style:normal;color:var(--accent);font-weight:700}
+.dark em{color:#f08a5d}
+mark{background:linear-gradient(transparent 58%,rgba(212,71,26,.25) 58%);color:inherit;padding:0 4px}
+
+/* footer */
+.foot{position:absolute;left:128px;right:128px;bottom:44px;display:flex;justify-content:space-between;font-size:18px;color:var(--muted);letter-spacing:.08em;border-top:1px solid var(--line);padding-top:14px}
+.dark .foot{border-color:#3a3732;color:#7d766b}
+
+/* title slide */
+.title-wrap{height:100%;display:flex;flex-direction:column;justify-content:center}
+.title-wrap h1{font-size:180px}
+.title-wrap .sub{font-size:40px;margin-top:28px;color:var(--muted)}
+.stripe{position:absolute;right:-120px;top:-120px;width:620px;height:620px;border-radius:50%;border:2px solid var(--accent);opacity:.5}
+.stripe.s2{width:420px;height:420px;right:-20px;top:-20px;border-color:var(--teal)}
+.stripe.s3{width:220px;height:220px;right:80px;top:80px;background:var(--accent);border:none;opacity:.9}
+
+/* section divider */
+.divider{display:flex;flex-direction:column;justify-content:center;height:100%}
+.divider .num{font-family:var(--serif);font-size:300px;font-weight:900;line-height:.9;color:var(--accent);opacity:.95}
+.divider h2{font-size:96px;margin:20px 0 18px}
+.divider p{font-size:34px;color:#a9a196}
+
+/* big statement */
+.statement{height:100%;display:flex;flex-direction:column;justify-content:center}
+.statement .q{font-family:var(--serif);font-weight:900;font-size:84px;line-height:1.3}
+.statement .by{margin-top:36px;font-size:30px;color:var(--muted)}
+
+/* cards */
+.grid{display:grid;gap:28px}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fffaf2;border:1px solid var(--line);border-radius:18px;padding:32px 34px;position:relative}
+.dark .card{background:#26241f;border-color:#3a3732}
+.card .tag{display:inline-block;font-size:18px;font-weight:700;letter-spacing:.1em;color:#fff;background:var(--teal);padding:4px 12px;border-radius:6px;margin-bottom:16px}
+.card .tag.a{background:var(--accent)} .card .tag.g{background:var(--gold)}
+.card p{font-size:26px;line-height:1.55;color:#3b3732}
+.dark .card p{color:#cfc7ba}
+.card .ico{font-size:52px;line-height:1;margin-bottom:14px}
+
+/* list */
+ul.clean{list-style:none}
+ul.clean li{padding:14px 0 14px 46px;position:relative;border-bottom:1px dashed var(--line)}
+ul.clean li:last-child{border-bottom:none}
+ul.clean li::before{content:"";position:absolute;left:6px;top:32px;width:18px;height:18px;border-radius:50%;background:var(--accent)}
+.dark ul.clean li{border-color:#3a3732}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.compare .col{padding:30px 40px}
+.compare .col.bad{background:#efe7da}
+.compare .col.good{background:#fffaf2}
+.compare h3{font-size:30px;margin-bottom:10px}
+.compare .row{font-size:27px;line-height:1.5;padding:16px 0;border-bottom:1px dashed var(--line);min-height:96px}
+.compare .row:last-child{border:none}
+
+/* before after */
+.ba{width:100%;border-collapse:collapse}
+.ba td{font-size:34px;padding:24px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ba td.from{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(212,71,26,.6);width:27%;white-space:nowrap}
+.ba td.arrow{color:var(--accent);font-size:40px;width:7%;text-align:center}
+.ba td.to{font-weight:700}
+
+/* timeline */
+.tl{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;align-items:stretch}
+.tl .arr{display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--accent)}
+.tl .card h3{font-size:40px}
+.tl .yr{font-size:20px;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
+
+/* concentric */
+.rings{position:relative;width:640px;height:640px}
+.ring{position:absolute;border-radius:50%;display:flex;justify-content:center;font-weight:700}
+.ring span{margin-top:26px;font-size:28px}
+.r1{inset:0;background:#e3d9c7}
+.r2{inset:90px 70px 0 70px;background:#d3c4a9;border-radius:50%}
+.r3{inset:180px 140px 0 140px;background:var(--teal);color:#fff}
+.r4{inset:280px 210px 0 210px;background:var(--accent);color:#fff}
+
+/* ladder */
+.ladder{display:flex;align-items:flex-end;gap:28px;height:520px}
+.ladder .step{flex:1;border-radius:18px 18px 0 0;padding:30px 32px;color:#fff;display:flex;flex-direction:column}
+.ladder .step h3{font-size:46px;margin-bottom:8px}
+.ladder .step p{font-size:25px;line-height:1.5;opacity:.95}
+.ladder .s1{height:46%;background:#7b8f93}
+.ladder .s2{height:70%;background:var(--teal)}
+.ladder .s3{height:100%;background:var(--accent)}
+
+/* flow steps */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:f}
+.flow .card{padding-top:70px}
+.flow .card::before{counter-increment:f;content:"0" counter(f);position:absolute;top:22px;left:34px;font-family:var(--serif);font-weight:900;font-size:40px;color:var(--accent)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.center{text-align:center}
+.pill{display:inline-block;border:2px solid currentColor;border-radius:999px;padding:6px 22px;font-size:24px;font-weight:700;margin-right:12px}
+.hint{font-size:24px;color:var(--muted);margin-top:30px}
+
+/* survey */
+.survey li{font-size:36px;padding:20px 0 20px 90px;position:relative;border-bottom:1px dashed var(--line);list-style:none}
+.survey li b{position:absolute;left:0;top:14px;font-family:var(--serif);font-size:50px;color:var(--accent)}
+.survey li .cnt{float:right;font-size:26px;color:var(--muted);user-select:none;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:2px 14px;margin-top:6px}
+
+/* chrome UI */
+#progress{position:fixed;left:0;bottom:0;height:5px;background:var(--accent);width:0;transition:width .4s;z-index:20}
+#hud{position:fixed;right:18px;bottom:16px;z-index:21;font:14px/1.4 var(--sans);color:#ddd;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none}
+body.showhud #hud{opacity:1}
+#timer{position:fixed;left:18px;bottom:16px;z-index:21;font:600 16px/1 ui-monospace,Consolas,monospace;color:#fff;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px;display:none}
+#timer.on{display:block}
+#timer .pace{margin-left:10px;font-weight:400}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;z-index:19;background:rgba(20,19,17,.94);color:#eee;padding:22px 32px 30px;font:20px/1.7 var(--sans);transform:translateY(100%);transition:transform .3s}
+#notes.on{transform:none}
+#notes .meta{color:#f08a5d;font-size:15px;letter-spacing:.08em;margin-bottom:6px}
+#help{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center}
+#help.on{display:flex}
+#help div{background:#fffaf2;color:#222;padding:36px 48px;border-radius:16px;font:19px/2 var(--sans)}
+#help kbd{display:inline-block;min-width:34px;text-align:center;background:#eee;border:1px solid #ccc;border-radius:6px;padding:0 8px;margin-right:10px;font-family:inherit}
+@media print{#progress,#hud,#timer,#notes,#help{display:none}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="deck"><div id="track">
+
+<!-- ========== 開場 ========== -->
+<section class="slide" data-chapter="開場" data-notes="開場自我介紹。今天 90 分鐘，不談艱深技術，而是講一個「正在發生」的故事——而你們每個人都是故事裡的角色。" data-time="開場 3 分鐘｜累計 03:00">
+  <div class="stripe"></div><div class="stripe s2"></div><div class="stripe s3"></div>
+  <div class="title-wrap">
+    <div class="kicker">一場給大學生的 90 分鐘對話</div>
+    <h1>AI Story</h1>
+    <p class="sub">它不是未來，它已經在你手機裡了</p>
+  </div>
+</section>
+
+<section class="slide" data-chapter="開場" data-notes="快速帶過今天的路線圖。告訴大家最後一段最重要：怎麼用 AI，以及出社會後的角色改變。" data-time="開場｜累計 03:00">
+  <div class="kicker">今天的路線</div>
+  <h2>八個章節，一個故事</h2>
+  <div class="grid g4" style="margin-top:10px">
+    <div class="card"><div class="tag a">01</div><h3>不知不覺的改變</h3></div>
+    <div class="card"><div class="tag a">02</div><h3>AI 使用經驗調查</h3></div>
+    <div class="card"><div class="tag a">03</div><h3>什麼是 AI</h3></div>
+    <div class="card"><div class="tag a">04</div><h3>為什麼有人喊煞車</h3></div>
+    <div class="card"><div class="tag">05</div><h3>AI 怎麼用</h3></div>
+    <div class="card"><div class="tag">06</div><h3>業界目前怎麼用</h3></div>
+    <div class="card"><div class="tag">07</div><h3>AI 搶工作？</h3></div>
+    <div class="card"><div class="tag">08</div><h3>我該怎麼用 AI</h3></div>
+  </div>
+</section>
+
+<!-- ========== 01 破題 ========== -->
+<section class="slide dark" data-chapter="01 不知不覺的改變" data-notes="進入第一章。" data-time="第 1 章 約 7 分鐘｜本章結束 10:00">
+  <div class="divider"><div class="num">01</div><h2>不知不覺的改變</h2><p>新技術不會敲門，它是悄悄住進你的生活</p></div>
+</section>
+
+<section class="slide" data-chapter="01 不知不覺的改變" data-notes="核心概念：真正改變生活的技術，往往是「你沒注意到它出現」的那種。" data-time="第 1 章｜本章結束 10:00">
+  <div class="statement">
+    <div class="kicker">核心概念</div>
+    <div class="q">新的技術，<br>會在<mark>不知不覺中</mark><br>改變我們的生活。</div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="01 不知不覺的改變" data-notes="逐一舉例，可以現場打開 Google 搜尋示範 AI 模式。翻譯的例子可以丟一句台灣口語（例如「這也太扯了吧」）給 Google 翻譯看看。手搖飲 / Uber Eats：點飲料從排隊變成滑手機，大家早就習慣了。" data-time="第 1 章｜本章結束 10:00">
+  <div class="kicker">你可能早就遇過</div>
+  <h2>它們已經悄悄變了</h2>
+  <div class="grid g2">
+    <div class="card"><div class="ico">🔍</div><h3>Google 搜尋</h3><p>從「給你十個藍色連結」，悄悄升級成直接回答的 AI 模式。</p></div>
+    <div class="card"><div class="ico">🌐</div><h3>Google 翻譯</h3><p>從語序錯亂、生硬的字面直譯，到現在連口語都翻得通順。</p></div>
+    <div class="card"><div class="ico">📰</div><h3>資訊來源</h3><p>以前只看中文網頁、PTT；現在可以直接讀 Twitter、Reddit、CNN 英文版。</p></div>
+    <div class="card"><div class="ico">🧋</div><h3>手搖飲／Uber Eats</h3><p>從排隊點餐到手機下單，我們早已習慣，卻很少記得它何時開始。</p></div>
+  </div>
+</section>
+
+<section class="slide tint" data-chapter="01 不知不覺的改變" data-notes="互動問題：請 2~3 位同學分享。帶出：AI 也是這樣，等你回神時已經離不開它。" data-time="第 1 章｜本章結束 10:00">
+  <div class="statement center">
+    <div class="kicker">想一想</div>
+    <div class="q" style="font-size:76px">你上一次發現<br>「欸，它<em>變了</em>」<br>是什麼時候？</div>
+  </div>
+</section>
+
+<!-- ========== 02 調查 ========== -->
+<section class="slide dark" data-chapter="02 AI 使用經驗調查" data-time="第 2 章 約 8 分鐘｜本章結束 18:00" data-notes="進入第二章：調查。">
+  <div class="divider"><div class="num">02</div><h2>AI 使用經驗調查</h2><p>請舉手，誠實就好</p></div>
+</section>
+
+<section class="slide" data-chapter="02 AI 使用經驗調查" data-time="第 2 章｜本章結束 18:00" data-notes="逐題請大家舉手。右側計數器可以點擊記錄人數（左鍵 +1、右鍵 -1），方便之後回顧。">
+  <div class="kicker">舉手調查</div>
+  <h2 style="margin-bottom:24px">你和 AI 有多熟？</h2>
+  <ul class="survey">
+    <li><b>Q1</b>用過 ChatGPT / Gemini / Claude 等任何一種 AI？<span class="cnt">0</span></li>
+    <li><b>Q2</b>這禮拜用 AI 超過 3 次？<span class="cnt">0</span></li>
+    <li><b>Q3</b>用 AI 幫忙寫過作業或報告？<span class="cnt">0</span></li>
+    <li><b>Q4</b>曾經相信了 AI 的答案，結果發現是錯的？<span class="cnt">0</span></li>
+    <li><b>Q5</b>有付費訂閱任何 AI 服務？<span class="cnt">0</span></li>
+  </ul>
+</section>
+
+<section class="slide" data-chapter="02 AI 使用經驗調查" data-time="第 2 章｜本章結束 18:00" data-notes="分享一個小故事：半年前準備這場演講時想問的問題，例如「有沒有聽過 ChatGPT？」，現在已經沒有意義了。這就是滲透速度。">
+  <div class="statement">
+    <div class="kicker">一個小插曲</div>
+    <div class="q" style="font-size:70px">半年前我準備的問題，<br>現在已經<em>問不出口</em>了。</div>
+    <div class="by">→ 這代表 AI 的發展與滲透到生活的速度，快得驚人。</div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="02 AI 使用經驗調查" data-time="第 2 章｜本章結束 18:00" data-notes="請同學想像：如果有一個比 iPhone 更貼身的東西，它會是什麼樣子？可以請一兩位同學分享想像中的未來 AI。">
+  <div class="two">
+    <div>
+      <div class="kicker">想像中的未來</div>
+      <h2>AI 會是一個<br>比 iPhone<br><em>更貼近我們</em>的東西</h2>
+    </div>
+    <div class="grid" style="gap:20px">
+      <div class="card"><h3>🧑‍🏫 隨身家教</h3><p>知道你哪裡不會，用你聽得懂的方式教。</p></div>
+      <div class="card"><h3>🗣️ 即時翻譯</h3><p>出國、看論文、跨國合作，語言不再是牆。</p></div>
+      <div class="card"><h3>🤖 個人代理人</h3><p>幫你訂票、排行程、處理雜事，你只要做決定。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 03 什麼是 AI ========== -->
+<section class="slide dark" data-chapter="03 什麼是 AI" data-time="第 3 章 約 10 分鐘｜本章結束 28:00" data-notes="進入第三章：用最少的術語講清楚 AI 是什麼。">
+  <div class="divider"><div class="num">03</div><h2>什麼是 AI，與 AI 的演進</h2><p>不用會寫程式，也能看懂這三個詞</p></div>
+</section>
+
+<section class="slide" data-chapter="03 什麼是 AI" data-time="第 3 章｜本章結束 28:00" data-notes="用包含關係說明：AI 是最大的概念，ML 是其中一種方法，DL 是 ML 的一種，生成式 AI 又是建立在 DL 之上。">
+  <div class="two">
+    <div>
+      <div class="kicker">一張圖看懂</div>
+      <h2>它們是<br>一層包一層</h2>
+      <ul class="clean">
+        <li><b>AI</b>　讓機器表現出聰明行為</li>
+        <li><b>ML</b>　機器學習：從資料學規則</li>
+        <li><b>DL</b>　深度學習：用神經網路學</li>
+        <li><b>GAI</b>　生成式 AI：學會「創造」</li>
+      </ul>
+    </div>
+    <div class="rings">
+      <div class="ring r1"><span>AI 人工智慧</span></div>
+      <div class="ring r2"><span>ML 機器學習</span></div>
+      <div class="ring r3"><span>DL 深度學習</span></div>
+      <div class="ring r4"><span>GAI 生成式</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="03 什麼是 AI" data-time="第 3 章｜本章結束 28:00" data-notes="ML：垃圾郵件過濾、推薦系統。DL：人臉辨識、AlphaGo。GAI：ChatGPT 在 2022 年底推出後，AI 第一次「人人都能用」。">
+  <div class="kicker">演進</div>
+  <h2>從「學規則」到「會創造」</h2>
+  <div class="tl">
+    <div class="card"><div class="yr">MACHINE LEARNING</div><h3>ML 機器學習</h3><p>給大量資料，讓機器自己找出規律。</p><p class="muted" style="margin-top:14px">例：垃圾郵件過濾、購物推薦</p></div>
+    <div class="arr">→</div>
+    <div class="card"><div class="yr">DEEP LEARNING</div><h3>DL 深度學習</h3><p>模仿大腦的多層神經網路，能處理影像、聲音。</p><p class="muted" style="margin-top:14px">例：人臉辨識、AlphaGo</p></div>
+    <div class="arr">→</div>
+    <div class="card" style="border:2px solid var(--accent)"><div class="yr">GENERATIVE AI</div><h3 class="accent">GAI 生成式 AI</h3><p>不只判斷，還能寫文章、畫圖、寫程式。</p><p class="muted" style="margin-top:14px">例：ChatGPT、Gemini、Claude</p></div>
+  </div>
+</section>
+
+<section class="slide tint" data-chapter="03 什麼是 AI" data-time="第 3 章｜本章結束 28:00" data-notes="這張是本章重點：以前的 AI 回答「這是什麼」，現在的 AI 回答「幫我做出來」。這就是為什麼它突然跟每個人都有關。">
+  <div class="statement">
+    <div class="kicker">一句話記住</div>
+    <div class="q" style="font-size:72px">以前的 AI 回答：<span class="teal">「這是什麼？」</span><br>現在的 AI 回答：<em>「我幫你做出來。」</em></div>
+    <div class="by">從「判斷」走向「生成」——這是 AI 突然和每個人都有關係的原因。</div>
+  </div>
+</section>
+
+<!-- ========== 04 煞車 ========== -->
+<section class="slide dark" data-chapter="04 為什麼有人喊煞車" data-time="第 4 章 約 12 分鐘｜本章結束 40:00" data-notes="進入第四章。語氣可以帶點反問：AI 這麼好用，為什麼有人要踩煞車？">
+  <div class="divider"><div class="num">04</div><h2>AI 阿不就好棒棒！</h2><p>那為什麼歐美各國在喊煞車？</p></div>
+</section>
+
+<section class="slide" data-chapter="04 為什麼有人喊煞車" data-time="第 4 章｜本章結束 40:00" data-notes="【請講者補上具體新聞來源】美國、挪威等地對 AI／科技進入校園的討論與政策。重點不是 AI 不好，而是「用錯方式」的代價很高。">
+  <div class="kicker">美國・挪威……</div>
+  <h2>他們在擔心什麼？</h2>
+  <div class="grid g2">
+    <div class="card"><div class="tag a">幻覺</div><h3>一本正經地胡說八道</h3><p>AI 會自信地給出錯誤答案，而你不一定看得出來。</p></div>
+    <div class="card"><div class="tag a">學習</div><h3>能力退化</h3><p>跳過思考過程，久了就失去自己解決問題的能力。</p></div>
+    <div class="card"><div class="tag">誠信</div><h3>學術倫理</h3><p>作業、報告、考試的意義被重新挑戰。</p></div>
+    <div class="card"><div class="tag">隱私</div><h3>資料外洩</h3><p>你貼進去的內容，可能不只你自己看得到。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="04 為什麼有人喊煞車" data-time="第 4 章｜本章結束 40:00" data-notes="「看懂」和「會」是兩回事——看別人解題覺得好簡單，自己寫卻寫不出來。AI 讓這種錯覺變得更嚴重。">
+  <div class="two">
+    <div>
+      <div class="kicker">對學生來說</div>
+      <h2>AI 對學習的<br><em>壞處</em></h2>
+    </div>
+    <ul class="clean">
+      <li><b>跳過思考：</b>直接拿答案，大腦沒有被鍛鍊</li>
+      <li><b>理解錯覺：</b>看得懂 ≠ 真的會</li>
+      <li><b>過度依賴：</b>沒有 AI 就寫不出東西</li>
+      <li><b>失去判斷力：</b>分不出 AI 說的對不對</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-chapter="04 為什麼有人喊煞車" data-time="第 4 章｜本章結束 40:00" data-notes="同樣是用 AI，提問方式不同，結果完全不同。左邊是讓 AI 替你學，右邊是讓 AI 幫你學。可以現場示範一組。">
+  <div class="kicker">同樣用 AI，結果完全不同</div>
+  <h2 style="margin-bottom:28px">給答案 vs. 幫助學習</h2>
+  <div class="compare">
+    <div class="col bad"><h3 class="muted">❌ 只要答案</h3>
+      <div class="row">「幫我解這題。」</div>
+      <div class="row">「幫我寫一篇報告。」</div>
+      <div class="row">「幫我摘要這篇文章。」</div>
+    </div>
+    <div class="col good"><h3 class="accent">✅ 幫助學習</h3>
+      <div class="row">「我卡在第三步，給我提示，先不要給答案。」</div>
+      <div class="row">「這是我的論點，幫我找出漏洞和反例。」</div>
+      <div class="row">「我先寫了摘要，幫我檢查漏了什麼。」</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 AI 怎麼用 ========== -->
+<section class="slide dark" data-chapter="05 AI 怎麼用" data-time="第 5 章 約 15 分鐘｜本章結束 55:00" data-notes="進入第五章：實際用法。">
+  <div class="divider"><div class="num">05</div><h2>AI 怎麼用</h2><p>從生活，到報告、履歷、面試與專案</p></div>
+</section>
+
+<section class="slide" data-chapter="05 AI 怎麼用" data-time="第 5 章｜本章結束 55:00" data-notes="生活化應用，挑一兩個現場示範（例如拍冰箱照片問晚餐煮什麼）。">
+  <div class="kicker">生活化應用</div>
+  <h2>其實你每天都用得到</h2>
+  <div class="grid g3">
+    <div class="card"><div class="ico">✈️</div><h3>旅遊規劃</h3><p>預算、天數、喜好丟進去，排出行程初稿。</p></div>
+    <div class="card"><div class="ico">🍳</div><h3>冰箱剩菜</h3><p>拍張照，問它今晚可以煮什麼。</p></div>
+    <div class="card"><div class="ico">📄</div><h3>讀英文論文</h3><p>先抓重點與架構，再回原文細讀。</p></div>
+    <div class="card"><div class="ico">💰</div><h3>記帳整理</h3><p>把亂七八糟的花費整理成表格與分類。</p></div>
+    <div class="card"><div class="ico">🎸</div><h3>學新技能</h3><p>請它排一份從零開始的學習計畫。</p></div>
+    <div class="card"><div class="ico">✉️</div><h3>寫信給教授</h3><p>語氣、格式拿捏不準時，請它幫你潤飾。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="05 AI 怎麼用" data-time="第 5 章｜本章結束 55:00" data-notes="報告、履歷、面試、專案四個情境，強調每個情境中「人做什麼、AI 做什麼」。">
+  <div class="kicker">學業與求職</div>
+  <h2>報告・履歷・面試・專案</h2>
+  <div class="grid g2">
+    <div class="card"><div class="tag a">報告</div><h3>討論夥伴</h3><p>你先想論點，讓 AI 挑毛病、找反例、檢查架構。</p></div>
+    <div class="card"><div class="tag a">履歷</div><h3>對準職缺</h3><p>貼上職缺描述，請它指出你的經歷哪些該強調。</p></div>
+    <div class="card"><div class="tag">面試</div><h3>模擬面試官</h3><p>請它扮演嚴格的主管連續追問，再給你回饋。</p></div>
+    <div class="card"><div class="tag">專案</div><h3>拆解與排程</h3><p>把大目標拆成任務、排時程、列出可能的風險。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="05 AI 怎麼用" data-time="第 5 章｜本章結束 55:00" data-notes="這張是本章核心：整理的工作交給 AI，但「想法」和「思路」一定要自己來，因為那才會像複利一樣累積。">
+  <div class="two">
+    <div>
+      <div class="kicker">最重要的一件事</div>
+      <h2 style="font-size:60px">讓 AI 幫你<em>整理</em>，<br>想法思路<br>不要外包出去</h2>
+      <p class="muted">那才是可以疊加、累積的東西。</p>
+    </div>
+    <svg viewBox="0 0 600 460" width="600" height="460">
+      <line x1="60" y1="400" x2="570" y2="400" stroke="#b9ae9b" stroke-width="2"/>
+      <line x1="60" y1="400" x2="60" y2="30" stroke="#b9ae9b" stroke-width="2"/>
+      <path d="M60 390 C 250 380, 400 300, 560 60" fill="none" stroke="#d4471a" stroke-width="7" stroke-linecap="round"/>
+      <path d="M60 390 L 560 350" fill="none" stroke="#7b8f93" stroke-width="7" stroke-dasharray="14 12" stroke-linecap="round"/>
+      <text x="380" y="110" font-size="26" font-weight="700" fill="#d4471a">自己思考 → 複利成長</text>
+      <text x="330" y="330" font-size="24" fill="#5d6b6e">思考外包 → 原地踏步</text>
+      <text x="520" y="438" font-size="20" fill="#6b655c">時間</text>
+      <text x="10" y="40" font-size="20" fill="#6b655c">能力</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide dark" data-chapter="05 AI 怎麼用" data-time="第 5 章｜本章結束 55:00" data-notes="本章結論，停頓一下讓大家記住這句話。">
+  <div class="statement center">
+    <div class="kicker">AI 使用心態</div>
+    <div class="q" style="font-size:96px">讓 AI <em>幫</em>你學，<br>不要讓 AI <em>替</em>你學。</div>
+  </div>
+</section>
+
+<!-- ========== 06 業界 ========== -->
+<section class="slide dark" data-chapter="06 業界目前怎麼用 AI" data-time="第 6 章 約 14 分鐘｜本章結束 69:00" data-notes="進入第六章。強調「目前」——這些應用半年後可能又不一樣了。">
+  <div class="divider"><div class="num">06</div><h2>業界「目前」怎麼用 AI</h2><p>注意，是「目前」——明年可能又不一樣了</p></div>
+</section>
+
+<section class="slide" data-chapter="06 業界目前怎麼用 AI" data-time="第 6 章｜本章結束 69:00" data-notes="業界的 AI 大致分兩條路：預測型（傳統 ML/DL）與生成型（GAI）。">
+  <div class="kicker">兩條主線</div>
+  <h2>預測 Prediction ＋ 生成 GAI</h2>
+  <div class="grid g2">
+    <div class="card" style="padding:40px"><div class="tag">Prediction</div><h3 style="font-size:44px">預測型 AI</h3><p>從歷史資料預測未來、辨識異常。<br>工廠、設備、品質管理的主力。</p></div>
+    <div class="card" style="padding:40px;border:2px solid var(--accent)"><div class="tag a">GAI</div><h3 style="font-size:44px">生成式 AI</h3><p>對話、查文件、自動執行任務。<br>辦公室與服務業的新幫手。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="06 業界目前怎麼用 AI" data-time="第 6 章｜本章結束 69:00" data-notes="可以補充自己業界的實際案例。">
+  <div class="kicker">Prediction 預測型</div>
+  <h2>工廠裡的 AI</h2>
+  <div class="grid g3">
+    <div class="card"><div class="ico">⚙️</div><h3>製程預測</h3><p>預測製程參數與良率，提早調整。</p></div>
+    <div class="card"><div class="ico">🔧</div><h3>設備預知保養</h3><p>預測設備故障與使用壽命，壞掉前先修。</p></div>
+    <div class="card"><div class="ico">📷</div><h3>影像辨識</h3><p>・產品瑕疵檢驗<br>・製程特徵偵測<br>・工安偵測</p></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="06 業界目前怎麼用 AI" data-time="第 6 章｜本章結束 69:00" data-notes="生成式 AI 在企業的三個層次：Chat 只是聊天；RAG 讓它讀公司自己的資料再回答；Agent 則是能自己規劃步驟、使用工具、把事情做完。">
+  <div class="kicker">GAI 生成式</div>
+  <h2 style="margin-bottom:24px">從會聊天，到會做事</h2>
+  <div class="ladder">
+    <div class="step s1"><h3>Chat</h3><p>你問它答。<br>知識來自模型本身。</p></div>
+    <div class="step s2"><h3>RAG</h3><p>先查公司內部文件與知識庫，再根據資料回答。</p></div>
+    <div class="step s3"><h3>Agent</h3><p>自己規劃步驟、使用工具、跨系統執行，把任務做完。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="06 業界目前怎麼用 AI" data-time="第 6 章｜本章結束 69:00" data-notes="Agent 在企業內的常見三種用途。">
+  <div class="kicker">Agent 常見用途</div>
+  <h2>企業裡的 AI 代理人</h2>
+  <div class="grid g3">
+    <div class="card"><div class="ico">📊</div><h3>Auto Report</h3><p>自動抓資料、分析、產出日報週報。</p></div>
+    <div class="card"><div class="ico">💬</div><h3>智能客服</h3><p>24 小時回答問題、查訂單、轉接真人。</p></div>
+    <div class="card"><div class="ico">🧑‍💼</div><h3>個人助手</h3><p>排會議、整理信件、追蹤待辦。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="06 業界目前怎麼用 AI" data-time="第 6 章｜本章結束 69:00" data-notes="四個產業案例。可以問同學：你的科系未來會進哪個產業？那個產業的 Agent 會長什麼樣子？">
+  <div class="kicker">各行各業的 Agent</div>
+  <h2 style="margin-bottom:28px">已經在發生的事</h2>
+  <div class="grid g2" style="gap:22px">
+    <div class="card" style="padding:26px 30px"><div class="tag">金融</div><h3 style="font-size:28px">市場研究</h3><p style="font-size:22px">自主追蹤全球新聞、社群輿情與財報，秒級多因子分析，自動撰寫投資提案，甚至在授權內執行交易。</p></div>
+    <div class="card" style="padding:26px 30px"><div class="tag g">會計</div><h3 style="font-size:28px">月結與審計自動化</h3><p style="font-size:22px">對帳、資產評估等多個 Agent 協作，自動找出異常傳票、標記舞弊風險，加速月底結帳。</p></div>
+    <div class="card" style="padding:26px 30px"><div class="tag a">行銷</div><h3 style="font-size:28px">互動式導購</h3><p style="font-size:22px">如綠藤生機的案例，依消費者即時提問給出客製化建議與產品搭配，提升互動與轉換率。</p></div>
+    <div class="card" style="padding:26px 30px"><div class="tag">企業流程</div><h3 style="font-size:28px">RPA ＋ AI</h3><p style="font-size:22px">一句「啟動新進員工入職流程」，Agent 自動開權限、HR 建檔、申請電腦，免除表單傳遞。</p></div>
+  </div>
+</section>
+
+<!-- ========== 07 搶工作 ========== -->
+<section class="slide dark" data-chapter="07 AI 搶工作？" data-time="第 7 章 約 6 分鐘｜本章結束 75:00" data-notes="進入第七章，大家最關心的問題。">
+  <div class="divider"><div class="num">07</div><h2>AI 會搶工作嗎？</h2><p>大家最關心的問題</p></div>
+</section>
+
+<section class="slide" data-chapter="07 AI 搶工作？" data-time="第 7 章｜本章結束 75:00" data-notes="先停頓，讓「對！這是真的」的衝擊感出來，再翻出後半句。">
+  <div class="statement">
+    <div class="q" style="font-size:110px">對！<br>這是真的！</div>
+    <div class="by" style="font-size:44px;color:var(--ink);margin-top:40px">但你的工作，會被<em>「會用 AI 的人」</em>搶走。</div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="07 AI 搶工作？" data-time="第 7 章｜本章結束 75:00" data-notes="工作不是消失，而是做法變了。被淘汰的是只會舊做法的人。">
+  <div class="kicker">工作的做法正在改變</div>
+  <h2 style="margin-bottom:20px">以前 → 現在</h2>
+  <table class="ba">
+    <tr><td class="from">純手工 Coding</td><td class="arrow">→</td><td class="to">Agentic Coding：描述需求，AI 寫、人審</td></tr>
+    <tr><td class="from">手刻企畫書</td><td class="arrow">→</td><td class="to">一秒產出企劃初稿，人負責判斷與修正</td></tr>
+    <tr><td class="from">上網找資料</td><td class="arrow">→</td><td class="to">AI 深度研究：自動搜尋、彙整、附來源</td></tr>
+    <tr><td class="from">客服人員</td><td class="arrow">→</td><td class="to">AI 客服 Agent，真人處理例外狀況</td></tr>
+  </table>
+</section>
+
+<!-- ========== 08 我該怎麼用 ========== -->
+<section class="slide dark" data-chapter="08 我該怎麼用 AI" data-time="第 8 章 約 10 分鐘｜本章結束 85:00" data-notes="最後一章，也是最重要的一章。">
+  <div class="divider"><div class="num">08</div><h2>我該怎麼用 AI？</h2><p>工具誰都有，差別在你</p></div>
+</section>
+
+<section class="slide" data-chapter="08 我該怎麼用 AI" data-time="第 8 章｜本章結束 85:00" data-notes="兩個常見陷阱。可以舉一份「AI 味很重」的報告當例子：字很多、很通順，但看完不知道重點。">
+  <div class="kicker">兩個常見陷阱</div>
+  <h2>用了 AI，卻更沒效率？</h2>
+  <div class="grid g2">
+    <div class="card" style="padding:40px"><div class="tag a">陷阱 1</div><h3>空有 AI 味，沒有內涵</h3><p>「聽君一席話，如聽一席話」。<br>字很多、很通順，卻沒說出什麼。<br><b>重點是：你想說什麼「故事」？</b></p></div>
+    <div class="card" style="padding:40px"><div class="tag a">陷阱 2</div><h3>AI 廢話太多</h3><p>花時間在一堆輸出裡找重點，<br>或花更多時間來回調教 AI。<br><b>省下的時間又還回去了。</b></p></div>
+  </div>
+</section>
+
+<section class="slide tint" data-chapter="08 我該怎麼用 AI" data-time="第 8 章｜本章結束 85:00" data-notes="過去手工慢，可以邊做邊想；現在 AI 一秒就產出，如果沒想清楚就開始，只會快速產出一堆錯的東西。">
+  <div class="statement center">
+    <div class="kicker">思維的轉變</div>
+    <div class="q" style="font-size:90px"><span class="muted">邊做邊想</span><br>↓<br><em>想清楚再做</em></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="08 我該怎麼用 AI" data-time="第 8 章｜本章結束 85:00" data-notes="AI 是工具，人是決策者。">
+  <div class="two">
+    <div>
+      <div class="kicker">AI 是強大的工具</div>
+      <h2>但由<em>人</em>決定</h2>
+    </div>
+    <ul class="clean">
+      <li>該拿來做<b>什麼</b></li>
+      <li>做得<b>好不好</b></li>
+      <li>做得<b>對不對</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-chapter="08 我該怎麼用 AI" data-time="第 8 章｜本章結束 85:00" data-notes="四步驟是本場最實用的方法論。特別強調第三步：步驟不拆開，你根本看不出 AI 哪裡做錯。">
+  <div class="kicker">實戰方法</div>
+  <h2>四個步驟，駕馭 AI</h2>
+  <div class="flow">
+    <div class="card"><h3>選擇任務</h3><p>哪些事值得交給 AI？</p></div>
+    <div class="card"><h3>轉換為流程</h3><p>把任務變成一步一步的流程。</p></div>
+    <div class="card"><h3>拆解確認</h3><p>逐步檢查 AI 的成果——<b>不拆開，你看不出來</b>。</p></div>
+    <div class="card"><h3>訂定標準</h3><p>確認成果，定義什麼叫「好」。</p></div>
+  </div>
+</section>
+
+<section class="slide" data-chapter="08 我該怎麼用 AI" data-time="第 8 章｜本章結束 85:00" data-notes="收尾的關鍵觀念：未來一出社會，你就要管理一群 AI，等於一出社會就是小主管。但別忘了，你的競爭者也是。">
+  <div class="kicker">你們這一代的處境</div>
+  <h2>一出社會，就是小主管</h2>
+  <div class="grid g2">
+    <div class="card" style="padding:40px"><div class="tag" style="background:#7b8f93">以前</div><h3>基層員工</h3><p>上面有前輩、有主管帶，<br>從做中慢慢學。</p></div>
+    <div class="card" style="padding:40px;border:2px solid var(--accent)"><div class="tag a">未來</div><h3>小主管</h3><p>一進公司就要帶一群 AI，<br>分派任務、檢查成果、為結果負責。</p></div>
+  </div>
+  <p class="center" style="margin-top:44px;font-size:40px;font-weight:700">⚠️ 但是，旁邊的競爭者<em>也是</em>喔。</p>
+</section>
+
+<!-- ========== 結尾 ========== -->
+<section class="slide dark" data-chapter="結語" data-time="結語＋Q&A 約 5 分鐘｜累計 90:00" data-notes="總結全場，開放提問。">
+  <div class="stripe" style="opacity:.25"></div><div class="stripe s2" style="opacity:.3"></div>
+  <div class="statement">
+    <div class="kicker">最後，帶走兩句話</div>
+    <div class="q" style="font-size:76px">讓 AI <em>幫</em>你學，不要讓 AI <em>替</em>你學。</div>
+    <div class="q" style="font-size:76px;margin-top:24px">AI 寫得出文字，<br>但<em>故事</em>要你自己說。</div>
+    <div class="by" style="font-size:40px;color:#cfc7ba;margin-top:50px">Q &amp; A　謝謝大家</div>
+  </div>
+</section>
+
+</div></div></div>
+
+<div id="progress"></div>
+<div id="hud"></div>
+<div id="timer"><span id="tclock">00:00</span> / 90:00<span class="pace" id="tpace"></span></div>
+<div id="notes"><div class="meta" id="nmeta"></div><div id="ntext"></div></div>
+<div id="help"><div>
+  <b style="font-size:24px">操作說明</b><br>
+  <kbd>→</kbd><kbd>空白</kbd>下一頁　<kbd>←</kbd>上一頁　（也可點擊畫面左右側、手機左右滑）<br>
+  <kbd>Home</kbd><kbd>End</kbd>第一頁／最後一頁　輸入數字＋<kbd>Enter</kbd>跳頁<br>
+  <kbd>F</kbd>全螢幕　<kbd>N</kbd>講者備忘稿　<kbd>T</kbd>計時開始／暫停　<kbd>R</kbd>計時歸零<br>
+  <kbd>H</kbd>或<kbd>?</kbd>開關本說明
+</div></div>
+
+<script>
+(function(){
+  const deck=document.getElementById('deck'), track=document.getElementById('track');
+  const slides=[...track.querySelectorAll('.slide')], N=slides.length;
+  const prog=document.getElementById('progress'), hud=document.getElementById('hud');
+  const notes=document.getElementById('notes'), nmeta=document.getElementById('nmeta'), ntext=document.getElementById('ntext');
+  let i=0, numBuf='', hudT;
+
+  slides.forEach((s,k)=>{
+    if(k===0) return;
+    const f=document.createElement('div'); f.className='foot';
+    f.innerHTML='<span>AI STORY</span><span>'+(s.dataset.chapter||'')+'</span><span>'+(k+1)+' / '+N+'</span>';
+    s.appendChild(f);
+  });
+
+  function fit(){
+    const sc=Math.min(innerWidth/1600, innerHeight/900);
+    deck.style.transform='translate(-50%,-50%) scale('+sc+')';
+  }
+  function flash(t){hud.textContent=t;document.body.classList.add('showhud');clearTimeout(hudT);hudT=setTimeout(()=>document.body.classList.remove('showhud'),1200);}
+  function go(n,noHash){
+    i=Math.max(0,Math.min(N-1,n));
+    track.style.transform='translateX('+(-i*1600)+'px)';
+    prog.style.width=((i+1)/N*100)+'%';
+    const s=slides[i];
+    nmeta.textContent='第 '+(i+1)+' / '+N+' 頁　｜　'+(s.dataset.chapter||'')+'　｜　'+(s.dataset.time||'');
+    ntext.textContent=s.dataset.notes||'（本頁無備忘）';
+    if(!noHash) history.replaceState(null,'','#'+(i+1));
+    flash((i+1)+' / '+N);
+  }
+  addEventListener('resize',fit);
+
+  // timer
+  const tEl=document.getElementById('timer'), tc=document.getElementById('tclock'), tp=document.getElementById('tpace');
+  let tRun=false, tAcc=0, tStart=0;
+  const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+  function tick(){
+    const el=tAcc+(tRun?(Date.now()-tStart)/1000:0);
+    tc.textContent=fmt(el);
+    const m=(slides[i].dataset.time||'').match(/(\d+):00/);
+    if(m){const end=+m[1]*60, d=end-el; tp.textContent=d>=0?'　本章剩 '+fmt(d):'　超時 '+fmt(-d); tp.style.color=d>=0?'#9be29b':'#ff8a6a';}
+    else tp.textContent='';
+  }
+  setInterval(tick,500);
+  function toggleTimer(){ tEl.classList.add('on'); if(tRun){tAcc+=(Date.now()-tStart)/1000;tRun=false;flash('計時暫停');} else {tStart=Date.now();tRun=true;flash('計時開始');} }
+
+  addEventListener('keydown',e=>{
+    const k=e.key;
+    if(/^[0-9]$/.test(k)){numBuf+=k;flash('跳至第 '+numBuf+' 頁');return;}
+    if(k==='Enter' && numBuf){go(parseInt(numBuf,10)-1);numBuf='';return;}
+    numBuf='';
+    if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){e.preventDefault();go(i+1);}
+    else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(k)){e.preventDefault();go(i-1);}
+    else if(k==='Home') go(0);
+    else if(k==='End') go(N-1);
+    else if(k==='f'||k==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); }
+    else if(k==='n'||k==='N') notes.classList.toggle('on');
+    else if(k==='t'||k==='T') toggleTimer();
+    else if(k==='r'||k==='R'){tAcc=0;tStart=Date.now();tick();flash('計時歸零');}
+    else if(k==='h'||k==='H'||k==='?') document.getElementById('help').classList.toggle('on');
+    else if(k==='Escape') document.getElementById('help').classList.remove('on');
+  });
+
+  // survey counters
+  document.querySelectorAll('.cnt').forEach(c=>{
+    c.title='左鍵 +1，右鍵 -1';
+    c.addEventListener('click',e=>{e.stopPropagation();c.textContent=+c.textContent+1;});
+    c.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();c.textContent=Math.max(0,+c.textContent-1);});
+  });
+
+  // click & swipe
+  document.getElementById('viewport').addEventListener('click',e=>{
+    if(e.target.closest('.cnt')) return;
+    if(e.clientX < innerWidth*0.3) go(i-1); else go(i+1);
+  });
+  let sx=null;
+  addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50) go(dx<0?i+1:i-1); sx=null; });
+  document.getElementById('help').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.classList.remove('on')});
+
+  fit();
+  const h=parseInt(location.hash.slice(1),10);
+  track.style.transition='none'; go(isNaN(h)?0:h-1,true);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>track.style.transition=''));
+})();
+</script>
+</body>
+</html>
